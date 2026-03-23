@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { MapPin, Star, Check, Maximize, ArrowUpRight, Lock, Calendar, Users, SearchX } from 'lucide-react';
+import { Hotel, Users, Maximize, CheckCircle, Info, Star, Coffee, Wifi, Tv, MapPin, Calendar, SearchX, ArrowUpRight, Lock, Check } from 'lucide-react';
+import { getApiUrl } from '../config';
 import { ROOMS_DATA, LOCATIONS } from '../constants';
 import { ViewState } from '../types';
 import BookingModal from './BookingModal';
@@ -64,7 +65,7 @@ const Rooms: React.FC<RoomsProps> = ({ initialLocation, onNavigate }) => {
     const fetchRooms = async () => {
       setIsLoading(true);
       try {
-        const response = await fetch('/api/get_rooms.php');
+        const response = await fetch(getApiUrl('get_rooms.php'));
         if (response.ok) {
           const data = await response.json();
           if (data && Object.keys(data).length > 0) {

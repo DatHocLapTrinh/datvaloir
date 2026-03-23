@@ -1,6 +1,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { UserProfile, simpleHash } from './UserContext'; // Import simulated hash util
+import { UserProfile, simpleHash } from './UserContext';
+import { getApiUrl } from '../config';
 
 // Simplified User Interface for Session State
 export interface User {
@@ -48,7 +49,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = async (email: string, password: string): Promise<User> => {
-    const response = await fetch(`/api/login.php`, {
+    const response = await fetch(getApiUrl('login.php'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
@@ -80,7 +81,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (bookings.length === 0) return;
 
         console.log("Syncing guest bookings to MySQL...", bookings.length);
-        const response = await fetch(`/api/sync_bookings.php`, {
+        const response = await fetch(getApiUrl('sync_bookings.php'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ user_id: userId, bookings })
@@ -110,7 +111,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateProfile = async (data: Partial<User>): Promise<User> => {
       if (!user) throw new Error("No user logged in");
       
-      const response = await fetch(`/api/update_profile.php`, {
+      const response = await fetch(getApiUrl('update_profile.php'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...user, ...data })

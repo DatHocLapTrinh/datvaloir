@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Clock, Users, Calendar, Check, Star, MapPin } from 'lucide-react';
+import { MapPin, Clock, Users, ArrowLeft, Star, CheckCircle, Shield, Share2, Calendar, Coffee, Music, Wind, Check } from 'lucide-react';
+import { getApiUrl } from '../config';
 import { EXPERIENCES_DATA } from '../constants';
 import { ViewState } from '../types';
 import BookingModal from './BookingModal';
@@ -20,7 +21,7 @@ const ExperienceDetail: React.FC<ExperienceDetailProps> = ({ experienceId, onNav
       setIsLoading(true);
       try {
         // Try to fetch from API
-        const response = await fetch('/api/get_experiences.php');
+        const response = await fetch(getApiUrl('get_experiences.php'));
         if (response.ok) {
           const data = await response.json();
           if (Array.isArray(data) && data.length > 0) {

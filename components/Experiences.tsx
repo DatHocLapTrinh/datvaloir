@@ -1,6 +1,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Compass, Anchor, Utensils, GlassWater, Clock, Users, Calendar } from 'lucide-react';
+import { MapPin, Clock, Users, Star, Compass, Music, Palette, Utensils, Anchor, ArrowRight, GlassWater, Calendar } from 'lucide-react';
+import { getApiUrl } from '../config';
 import { EXPERIENCES_DATA } from '../constants';
 import { ViewState } from '../types';
 import BookingModal from './BookingModal';
@@ -21,7 +22,7 @@ const Experiences: React.FC<ExperiencesProps> = ({ scrollToId, onNavigate }) => 
   useEffect(() => {
     const fetchExperiences = async () => {
       try {
-        const response = await fetch('/api/get_experiences.php');
+        const response = await fetch(getApiUrl('get_experiences.php'));
         if (response.ok) {
           const data = await response.json();
           if (Array.isArray(data) && data.length > 0) {

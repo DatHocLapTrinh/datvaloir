@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Booking, ServiceRequest } from '../types';
 import { useAuth } from './AuthContext';
+import { getApiUrl } from '../config';
 
 interface BookingContextType {
   bookings: Booking[];
@@ -25,7 +26,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useEffect(() => {
     const fetchBookings = async () => {
         try {
-            const response = await fetch(`/api/get_bookings.php?user_id=${user?.id || 'guest'}&role=${user?.role || 'CUSTOMER'}`);
+            const response = await fetch(getApiUrl(`get_bookings.php?user_id=${user?.id || 'guest'}&role=${user?.role || 'CUSTOMER'}`));
             if (response.ok) {
                 const data = await response.json();
                 if (Array.isArray(data)) {
@@ -50,7 +51,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     // --- FETCH SERVICE REQUESTS FROM MySQL ---
     const fetchServiceRequests = async () => {
         try {
-            const res = await fetch('/api/get_service_requests.php');
+            const res = await fetch(getApiUrl('get_service_requests.php'));
             if (res.ok) {
                 const data = await res.json();
                 if (Array.isArray(data)) {
@@ -120,7 +121,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
                   payment_method: newBooking.paymentMethod,
                   booking_source: source
               };
-              const res = await fetch(`/api/book_room.php`, {
+              const res = await fetch(getApiUrl('book_room.php'), {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify(body)
@@ -149,7 +150,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setBookings(prev => prev.map(b => b.id === bookingId ? { ...b, status: 'CANCELLED' } : b));
 
       try {
-          const res = await fetch(`/api/update_booking.php`, {
+          const res = await fetch(getApiUrl('update_booking.php'), {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ booking_id: bookingId, action: 'update_status', status: 'CANCELLED' })
@@ -212,7 +213,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       // Sync to MySQL
       const syncToBackend = async () => {
           try {
-              const res = await fetch('/api/manage_service_request.php', {
+              const res = await fetch(getApiUrl('manage_service_request.php'), {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({
@@ -247,7 +248,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setServiceRequests(prev => prev.map(r => r.id === requestId ? { ...r, status } : r));
 
       try {
-          await fetch('/api/manage_service_request.php', {
+          await fetch(getApiUrl('manage_service_request.php'), {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ action: 'update_status', id: requestId, status })

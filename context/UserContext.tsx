@@ -1,5 +1,6 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { getApiUrl } from '../config';
 
 // --- SECURITY UTILS (Simulation) ---
 export const simpleHash = (str: string) => {
@@ -40,7 +41,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const fetchUsers = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await fetch('/api/get_users.php');
+      const res = await fetch(getApiUrl('get_users.php'));
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
@@ -125,7 +126,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addUser = useCallback(async (userData: Omit<UserProfile, 'id' | 'joinedAt' | 'status' | 'passwordHash'> & { password?: string }) => {
     // Try MySQL first
     try {
-      const res = await fetch('/api/manage_user.php', {
+      const res = await fetch(getApiUrl('manage_user.php'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'create', ...userData })
@@ -169,9 +170,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Update local state immediately
     setUsers(prev => prev.map(user => user.id === id ? { ...user, ...data } : user));
     
-    // Sync to MySQL
     try {
-      await fetch('/api/manage_user.php', {
+      await fetch(getApiUrl('manage_user.php'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'update', id, ...data })
@@ -192,7 +192,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     
     // Sync to MySQL
     try {
-      await fetch('/api/manage_user.php', {
+      await fetch(getApiUrl('manage_user.php'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'delete', id })

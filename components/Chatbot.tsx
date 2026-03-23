@@ -6,6 +6,8 @@ import { ROOMS_DATA, LOCATIONS, EXPERIENCES_DATA } from '../constants';
 import { useBooking } from '../context/BookingContext';
 import { useAuth } from '../context/AuthContext';
 
+import { getApiUrl } from '../config';
+
 // AI initialization moved to PHP Proxy for security
 
 const bookRoomDeclaration: FunctionDeclaration = {
@@ -306,7 +308,7 @@ Always take these into account when making recommendations or booking (e.g., rem
       let currentContents = [...apiHistory, { role: 'user', parts: currentParts }];
 
       // --- NEW SECURE BACKEND CALL ---
-      const proxyResponse = await fetch(`/api/ai_proxy.php`, {
+      const proxyResponse = await fetch(getApiUrl('ai_proxy.php'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -608,7 +610,7 @@ Always take these into account when making recommendations or booking (e.g., rem
           } catch (e: any) {
             functionResult = { success: false, error: e.message };
           }
-          } else if (call.name === 'modifyBooking') {
+        } else if (call.name === 'modifyBooking') {
             const args = call.args as any;
             const booking = bookings.find(b => b.id === args.bookingId);
             if (booking) {
@@ -643,7 +645,7 @@ Always take these into account when making recommendations or booking (e.g., rem
           parts: functionResponsesParts
         });
 
-        const nextProxyResponse = await fetch(`/api/ai_proxy.php`, {
+        const nextProxyResponse = await fetch(getApiUrl('ai_proxy.php'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

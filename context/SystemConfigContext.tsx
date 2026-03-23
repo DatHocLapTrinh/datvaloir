@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { getApiUrl } from '../config';
 import { SystemConfig } from '../types';
 
 const defaultConfig: SystemConfig = {
@@ -30,7 +31,7 @@ export const SystemConfigProvider: React.FC<{ children: React.ReactNode }> = ({ 
   useEffect(() => {
     const fetchConfig = async () => {
       try {
-        const res = await fetch('/api/get_system_config.php');
+        const res = await fetch(getApiUrl('get_system_config.php'));
         if (res.ok) {
           const data = await res.json();
           if (data && typeof data === 'object' && !data.error) {
@@ -57,7 +58,7 @@ export const SystemConfigProvider: React.FC<{ children: React.ReactNode }> = ({ 
     
     // Sync to MySQL
     try {
-      await fetch('/api/update_system_config.php', {
+      await fetch(getApiUrl('update_system_config.php'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newConfig)
