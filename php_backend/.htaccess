@@ -1,0 +1,16 @@
+# Bảo mật file cấu hình .env (Apache 2.4+)
+<Files .env>
+    Require all denied
+</Files>
+
+# Bảo mật bootstrap.php (Apache 2.4+)
+<Files bootstrap.php>
+    Require all denied
+</Files>
+
+# Cấu hình CORS
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "POST, GET, OPTIONS, DELETE, PUT"
+    Header set Access-Control-Allow-Headers "Content-Type, Authorization"
+</IfModule>
